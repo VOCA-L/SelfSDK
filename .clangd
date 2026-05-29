@@ -4,4 +4,6 @@ Diagnostics:
     - misc-unused-alias-decls
     - Wcomment
     - pp_including_mainfile_in_preamble
-    #- unused-includes
+
+CompileFlags:
+  Add: [-Wdocumentation, -fparse-all-comments]
