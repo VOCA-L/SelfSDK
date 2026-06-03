@@ -5,16 +5,16 @@
 extern "C" {
 #endif
 
-// 특정 비트를 1로
+// Set a specific bit to (set to 1)
 #define BIT_SET(value, bit_pos) ((value) |= (1U << (bit_pos)))
 
-// 특정 비트를 0으로
+// Clear a specific bit (set to 0)
 #define BIT_CLEAR(value, bit_pos) ((value) &= ~(1U << (bit_pos)))
 
-// 특정 비트가 1인지 확인 - 참(1) 또는 거짓(0) 반환
+// Check if a specific bit is set (1) - returns true (1) or false (0)
 #define BIT_CHECK(value, bit_pos) (((value) & (1U << (bit_pos))) != 0)
 
-// 특정 비트의 상태를 반전 (Toggle: 1->0, 0->1)
+// Toggle the state of a specific bit (1->0, 0->1)
 #define BIT_TOGGLE(value, bit_pos) ((value) ^= (1U << (bit_pos)))
 
 #ifdef __cplusplus
