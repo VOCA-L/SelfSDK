@@ -1,38 +1,68 @@
-# SelfSDK
+# YAC
 
-SelfSDK is a versatile, general-purpose library collection implemented in C and C++.  
-It is designed to provide robust and reusable modules for various development environments.
+`base` uses standard C11 and has no OS API dependencies. Maritime calculations
+require the target's standard C math library. `advanced` implementations may use
+OS APIs; when implementations share a public symbol, select only one at link time.
 
-For more detailed information, please refer to the documentation links below.
+## Build
 
----
+```sh
+cmake -S . -B build-yac -DYAC_MEDIAN_FILTER_SIZE=10
+cmake --build build-yac --config Release
+ctest --test-dir build-yac -C Release --output-on-failure
+```
 
-## 🛠 Development Environment & Tech Stack
+Link the CMake target `yac::yac` for everything, or a single component:
 
-| Component | Name | Version | Description |
-| :---: | :---: | :---: | :--- |
-| **IDE** | Visual Studio Code | 1.92.2 | created by Microsoft |
-| **Build Tool** | CMake | 3.20 | |
-| **Language** | C | 11 | Standard C |
-| **Language** | C++ | 20 | Modern C++ |
+| Target | Contents | Depends on |
+| --- | --- | --- |
+| `yac::core` | `yac-code.h`, `utility/function.h` (header-only) | - |
+| `yac::geometry` | `geiometry/geometry.c` | - |
+| `yac::filter` | EMA and median filters | - |
+| `yac::maritime` | `maritime/calc/calc.c` | `yac::geometry`, libm |
 
----
+```cmake
+add_subdirectory(third_party/yac)
+target_link_libraries(app PRIVATE yac::filter)
+```
 
-## 🧩 Modules Overview
+Headers are included as, for example,
+`#include "base/utility/filter/median-filter.h"`.
 
-### Utility
+Options: `YAC_BUILD_TESTS` (default ON only when YAC is the top-level project),
+`YAC_ENABLE_WARNINGS` (ON), `YAC_WARNINGS_AS_ERRORS` (OFF),
+`YAC_MEDIAN_FILTER_SIZE` (10). When YAC is added with `add_subdirectory()`,
+its host tests are not built and no global CMake variables are changed.
 
-It is named libsdk_utility.so  
-[More detail about *utiltiy*](markdown/utility-information.md)
+## Coordinates
 
-* **CRC (Cyclic Redundancy Check)**
-  * Developed based on **C11**
+`Point2D` (`x`, `y`) and `Point3D` (`x`, `y`, `z`) represent Cartesian
+components. `GeographicCoordinates2D` (`latitude`, `longitude`) and
+`GeographicCoordinates3D` (`latitude`, `longitude`, `altitude`) are separate
+struct types. Angles are degrees, north/east positive; altitude is meters,
+positive upward, with the vertical reference specified by the caller.
 
-### Geometry
+Use `geographicCoordinates2DToPoint2D` / `point2DToGeographicCoordinates2D`
+or `geographicCoordinates3DToPoint3D` / `point3DToGeographicCoordinates3D`
+for explicit value copies. These map latitude to x, longitude to y, and
+altitude to z; they do not calculate projected, ECEF, or local Cartesian
+positions. No shared storage or direct assignment between the distinct types
+is provided. `Point2D_t` remains an alias of `Point2D`, and the legacy
+`GeometryCoordinates` name aliases `GeographicCoordinates2D`.
 
-* **2D Geometry**
-  * Developed based on **C++20**
+## Filters
 
-### Communication
 
-* *(Add a brief description here, e.g., Supported protocols, serial/network communication utilities, etc.)*
+- No heap allocation or variable-length arrays are used.
+- Median capacity is fixed at compile time (default 10). CMake propagates the
+  selected capacity to consumers. When building without CMake, define
+  `MEDIAN_FILTER_SIZE` consistently in all library and application translation
+  units; changing it requires rebuilding both because it changes the struct layout.
+- Initialize each filter before use. Pass a valid filter pointer and finite
+  samples. EMA alpha should be in `[0, 1]`.
+- The median uses only samples received so far. Once full, it uses the latest
+  capacity-sized window. Even sample counts average the two middle values.
+- Each median instance stores one fixed float array and two integers. Updates
+  use another capacity-sized float array on the stack and insertion sort
+  (`O(n^2)` worst case); choose a modest capacity for embedded targets.
+- EMA needs no sample buffer; its memory usage is constant.
