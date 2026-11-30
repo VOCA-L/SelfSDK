@@ -11,10 +11,14 @@
 #ifndef YAC_BASE_MARITIME_CALC_H
 #define YAC_BASE_MARITIME_CALC_H
 
-#include "../../geiometry/geometry.h"
+#include "../../geometry/geometry.h"
 #include "../maritime-config.h"
 
 #include <math.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief 시작 좌표에서 거리와 침로를 이용해 목적지 좌표 계산
@@ -27,5 +31,9 @@
  */
 GeographicCoordinates2D calcDestinationCoordinates(double start_lat, double start_lon,
                                      double distance, double bearing);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* YAC_BASE_MARITIME_CALC_H */
