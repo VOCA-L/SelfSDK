@@ -12,9 +12,27 @@ cmake --build build-yac --config Release
 ctest --test-dir build-yac -C Release --output-on-failure
 ```
 
-Link the CMake target `yac::yac`. Headers are included as, for example,
+Link the CMake target `yac::yac` for everything, or a single component:
+
+| Target | Contents | Depends on |
+| --- | --- | --- |
+| `yac::core` | `yac-code.h`, `utility/function.h` (header-only) | - |
+| `yac::geometry` | `geiometry/geometry.c` | - |
+| `yac::filter` | EMA and median filters | - |
+| `yac::maritime` | `maritime/calc/calc.c` | `yac::geometry`, libm |
+
+```cmake
+add_subdirectory(third_party/yac)
+target_link_libraries(app PRIVATE yac::filter)
+```
+
+Headers are included as, for example,
 `#include "base/utility/filter/median-filter.h"`.
-For firmware builds without the host tests, set `-DBUILD_TESTING=OFF`.
+
+Options: `YAC_BUILD_TESTS` (default ON only when YAC is the top-level project),
+`YAC_ENABLE_WARNINGS` (ON), `YAC_WARNINGS_AS_ERRORS` (OFF),
+`YAC_MEDIAN_FILTER_SIZE` (10). When YAC is added with `add_subdirectory()`,
+its host tests are not built and no global CMake variables are changed.
 
 ## Coordinates
 
