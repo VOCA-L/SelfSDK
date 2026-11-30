@@ -11,8 +11,15 @@
 #ifndef YAC_H
 #define YAC_H
 
-#define MAJOR_VERSION 0
-#define MINOR_VERSION 0
-#define PATCH_VERSION 1
+/* Single source of the YAC version. CMakeLists.txt reads these lines for
+ * project(VERSION), so non-CMake (IDE) builds and CMake builds always agree. */
+#define YAC_VERSION_MAJOR 0
+#define YAC_VERSION_MINOR 1
+#define YAC_VERSION_PATCH 0
+
+/* Deprecated unprefixed names, kept for existing code. */
+#define MAJOR_VERSION YAC_VERSION_MAJOR
+#define MINOR_VERSION YAC_VERSION_MINOR
+#define PATCH_VERSION YAC_VERSION_PATCH
 
 #endif /* YAC_H */

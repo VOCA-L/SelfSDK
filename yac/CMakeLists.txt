@@ -1,6 +1,15 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(yac VERSION 0.1.0 LANGUAGES C)
+# The version lives in components/yac.h only; read it from there.
+foreach(_part MAJOR MINOR PATCH)
+    file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/components/yac.h _line
+         REGEX "^#define YAC_VERSION_${_part} +[0-9]+")
+    string(REGEX REPLACE ".* ([0-9]+).*" "\\1" YAC_VERSION_${_part} "${_line}")
+endforeach()
+
+project(yac
+    VERSION ${YAC_VERSION_MAJOR}.${YAC_VERSION_MINOR}.${YAC_VERSION_PATCH}
+    LANGUAGES C)
 
 include(cmake/YacOptions.cmake)
 include(cmake/YacWarnings.cmake)

@@ -1,3 +1,4 @@
+#include "yac.h"
 #include "base/yac-code.h"
 #include "base/utility/function.h"
 #include "base/utility/filter/median-filter.h"
@@ -71,5 +72,6 @@ int main(void)
     point = calcDestinationCoordinates(0.0, 179.0, EARTH_RADIUS * DEG_TO_RAD * 2.0, 90.0);
     CHECK(fabs(point.latitude) < 1e-9);
     CHECK(fabs(point.longitude + 179.0) < 1e-9);
+    CHECK(YAC_VERSION_MAJOR == 0 && YAC_VERSION_MINOR == 1 && MAJOR_VERSION == YAC_VERSION_MAJOR);
     return EXIT_SUCCESS;
 }
