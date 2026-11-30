@@ -35,9 +35,6 @@
 build
 output
 
-# config.h
-sdk-config.h
-
 # vscode 
 .vscode/
 .cache/
